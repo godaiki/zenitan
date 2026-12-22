@@ -4,4 +4,5 @@ App Store に登録する「プライバシーの説明」と「サポート」�
 
 - privacy.html … プライバシーポリシーの URL
 - support.html … サポートの URL
-- 連絡先 `CONTACT_EMAIL` は、問い合わせ用の Gmail が決まったら置き換える
+- tokushoho.html … 特定商取引法に基づく表記（住所・電話は請求があればメールで開示）
+- 連絡先は daikifund@gmail.com（2026-12-22 本人決定）
