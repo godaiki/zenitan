@@ -1,0 +1,377 @@
+/* ===== 1. 色と共通の決まり ===== */
+:root {
+  --ink: #17131D;    /* 墨（文字・ボタン） */
+  --gold: #E8A81A;   /* 山吹（アクセントはこの1色だけ） */
+  --sub: #625D6B;    /* 薄い墨（補足の文字） */
+  --line: #DEDCE1;   /* 細い線 */
+  --ok: #1F7A3D;     /* 正解 */
+  --ng: #C8322B;     /* 不正解 */
+  --side: 20px;      /* 画面の左右の余白 */
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  word-break: auto-phrase;       /* 対応ブラウザでは、文節の切れ目で改行する */
+}
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+
+/* 中身の幅をそろえる入れ物 */
+.wrap { max-width: 1160px; margin-inline: auto; padding-inline: var(--side); }
+
+/* キーボードで選んでいる場所を示す輪 */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* 目には見せず、読み上げソフトにだけ伝える文字 */
+.sr {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* 墨の地に白い字のボタン（アプリの「次へ」と同じ） */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 56px; padding: 12px 28px;
+  border: 0; border-radius: 10px;
+  background: var(--ink); color: #fff;
+  font: inherit; font-weight: 700; line-height: 1.4;
+  text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: #38323F; }
+
+/* ===== 2. 上の細い帯 ===== */
+.top .wrap { display: flex; justify-content: space-between; align-items: center; }
+.brand { font-size: 1.0625rem; font-weight: 800; letter-spacing: -.02em; }
+.top a {
+  display: inline-flex; align-items: center; min-height: 48px;
+  font-size: .8125rem; font-weight: 600;
+  text-underline-offset: 4px; text-decoration-thickness: 1px;
+}
+
+/* ===== 3. 主役の部分（山吹のベタ塗り） ===== */
+.hero { overflow-x: clip; }       /* 横に伸ばした山吹の、画面からはみ出た分を切る */
+.copy { position: relative; z-index: 0; padding-block: 30px 34px; }
+.copy::before {                   /* 山吹の地。画面の幅いっぱいまで伸ばす */
+  content: ""; position: absolute; z-index: -1;
+  inset-block: 0; left: -100vw; right: -100vw;
+  background: var(--gold);
+}
+.kicker { font-size: .8125rem; font-weight: 700; line-height: 1.5; }
+h1 {
+  margin-top: 14px;
+  font-size: clamp(2.5rem, 14.6vw, 5.5rem);
+  font-weight: 800; line-height: 1.13; letter-spacing: -.045em;
+}
+h1 span { display: block; white-space: nowrap; }   /* 意味の切れ目で必ず改行 */
+.lead {
+  margin-top: 18px; max-width: 33em;
+  font-size: .9375rem; font-weight: 500; line-height: 1.75;
+  word-break: keep-all; overflow-wrap: anywhere;   /* 改行は <wbr> と句読点の所だけ */
+}
+.copy .btn { margin-top: 22px; }
+.note { margin-top: 10px; font-size: .8125rem; font-weight: 600; }
+
+/* ===== 4. クイズの面 ===== */
+.quiz { background: #fff; padding-block: 26px 40px; }
+.quiz h2 { font-size: 1.1875rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.4; }
+
+/* 進み具合: 「1 / 5」と細い線 */
+.meter { margin-top: 14px; }
+.count { display: flex; justify-content: space-between; font-size: .8125rem; color: var(--sub); }
+.count b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar { height: 3px; margin-top: 8px; background: var(--line); }
+.bar i { display: block; height: 100%; background: var(--gold); transition: width .25s ease-out; }
+
+.word {
+  margin-top: 26px;
+  font-size: clamp(1.875rem, 1.3rem + 2.4vw, 2.5rem);
+  font-weight: 700; line-height: 1.2; letter-spacing: -.03em;
+}
+.word:focus { outline: none; }    /* 操作する部品ではないので輪は出さない */
+
+/* 選択肢: 箱にせず、細い線で区切った行にする */
+.choices { list-style: none; margin-top: 22px; border-top: 1px solid var(--line); }
+.choices li { border-bottom: 1px solid var(--line); }
+.choices button {
+  display: flex; justify-content: space-between; align-items: center;
+  width: 100%; min-height: 56px; padding: 10px 0;
+  border: 0; border-radius: 0; background: none; color: var(--ink);
+  font: inherit; font-size: 1.0625rem; font-weight: 500; text-align: start;
+  cursor: pointer; transition: color .18s;
+}
+.choices button:focus-visible { outline-offset: -3px; }
+@media (hover: hover) {
+  .choices button:enabled:hover { box-shadow: inset 0 -3px 0 var(--gold); }
+}
+.choices button:disabled { color: var(--sub); cursor: default; opacity: 1; }
+.choices button.ok { color: var(--ok); font-weight: 700; }
+.choices button.ng { color: var(--ng); font-weight: 700; }
+.choices svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+
+/* 解説 */
+.why { margin-top: 22px; animation: appear .22s ease-out; }
+.why h3 { font-size: .8125rem; font-weight: 700; line-height: 1.5; }
+.why p { margin-top: 4px; font-size: .9375rem; line-height: 1.7; color: var(--sub); }
+.why p.goal { margin-top: 8px; color: var(--ink); font-weight: 700; }
+.goal span { display: inline-block; }
+.why .btn { width: 100%; margin-top: 20px; scroll-margin-block: 20px; }
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } }
+
+/* 5問のあと */
+.score { margin-top: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -.04em; }
+.score:focus { outline: none; }
+.score small { display: block; font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em; }
+.score strong { display: block; margin-top: 8px; font-size: clamp(3rem, 2rem + 5vw, 4.5rem); font-weight: 800; }
+.after { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.done .btn { width: 100%; margin-top: 18px; }
+.again {
+  display: block; min-height: 48px; margin: 10px auto 0; padding: 8px 16px;
+  border: 0; background: none; color: var(--ink);
+  font: inherit; font-size: .9375rem;
+  text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+
+/* JavaScript が無いときに見える、5語の一覧 */
+.plain { list-style: none; margin-top: 16px; border-top: 1px solid var(--line); }
+.plain li { padding-block: 16px; border-bottom: 1px solid var(--line); }
+.plain .subject, .plain .exp { font-size: .8125rem; color: var(--sub); }
+.plain h3 { font-size: 1.25rem; line-height: 1.4; }
+.plain .answer { font-weight: 700; }
+
+/* ===== 5. 数字の行 ===== */
+.facts { margin-top: 8px; border-block: 1px solid var(--ink); }
+.facts div { display: flex; align-items: baseline; padding-block: 18px; }
+.facts div + div { border-top: 1px solid var(--line); }
+.facts dd { order: -1; flex: none; width: 9.5rem; font-size: 1rem; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.facts dd b { font-size: 2.5rem; font-weight: 800; letter-spacing: -.05em; margin-right: 2px; }
+.facts dt { font-size: .875rem; line-height: 1.5; }
+
+/* ===== 6. いちばん下 ===== */
+footer { padding-block: 28px 48px; font-size: .75rem; line-height: 1.8; color: var(--sub); }
+footer p + p { margin-top: 8px; }
+
+/* とても狭い画面では、ボタンの字が2行に折れないように左右の余白を詰める */
+@media (max-width: 359px) { .btn { padding-inline: 16px; } }
+
+/* ===== 7. 少し広い画面（タブレット） ===== */
+@media (min-width: 600px) {
+  :root { --side: 40px; }
+  .copy { padding-block: 44px 48px; }
+  .lead { font-size: 1.0625rem; }
+  .quiz { padding-block: 36px 56px; }
+  .facts dl { display: grid; grid-template-columns: 1.2fr 1fr 1.3fr; }
+  .facts div { flex-direction: column; gap: 10px; padding: 28px 24px; }
+  .facts div:first-child { padding-left: 0; }
+  .facts div + div { border-top: 0; border-left: 1px solid var(--line); }
+  .facts dd { width: auto; }
+  .facts dd b { font-size: 3.25rem; }
+}
+
+/* ===== 8. パソコン: 左に言葉、右にクイズ ===== */
+@media (min-width: 960px) {
+  .hero .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) 460px;
+    column-gap: 56px; align-items: start;   /* クイズが伸びても山吹の高さは変わらない */
+  }
+  .copy { padding-block: 44px 32px; }
+  .kicker { font-size: .875rem; }
+  h1 { font-size: clamp(4.25rem, 7.2vw, 5.5rem); line-height: 1.1; }
+  .lead { margin-top: 24px; }
+  .copy .btn { margin-top: 26px; }
+  .quiz {
+    position: relative; z-index: 1;          /* 山吹の上に重ねる */
+    display: flex; flex-direction: column;
+    margin-top: 88px; min-height: 556px;     /* 山吹の下へ少しはみ出す */
+    padding: 28px 32px;
+    border: 1px solid var(--ink);
+  }
+  .word { margin-top: 32px; }
+  .choices { margin-top: 28px; }
+  .choices button { min-height: 66px; }
+  .done { flex: 1; display: flex; flex-direction: column; }
+  .score { margin-top: 48px; }
+  .score small { font-size: 1.5rem; }
+  .score strong { font-size: 5rem; }
+  .after { margin-top: auto; }               /* 案内とボタンは面の下側にそろえる */
+  .facts { margin-top: 64px; }
+}
+
+/* 動きを減らす設定の人には、動きを止める */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
+
+/* ===== ここから下: 全ページぶんの追加 ===== */
+/* パソコンで答えて面が伸びたとき、山吹も一緒に伸ばす（左下に白い余白を出さない） */
+@media (min-width: 960px) {
+  .hero .wrap { align-items: stretch; }
+  .quiz { margin-bottom: -46px; }
+  .hero + .wrap .facts { margin-top: 110px; }
+}
+.top nav { display: flex; gap: 20px; }
+.brand { color: var(--ink); text-decoration: none; }
+.top a.brand { font-size: 1.0625rem; font-weight: 800; }
+@media (max-width: 420px) { .top nav { gap: 14px; } }
+
+/* 本文の節 */
+.sec { padding-block: 56px 0; }
+.sec h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem); font-weight: 800; line-height: 1.3; letter-spacing: -.03em; }
+.sec h2 + p { margin-top: 14px; }
+.sec p { max-width: 40em; }
+.sec p + p { margin-top: 12px; }
+.sec h3 { margin-top: 32px; font-size: 1.125rem; font-weight: 800; line-height: 1.45; }
+.sec h3 + p { margin-top: 6px; }
+.sec .btn { margin-top: 22px; }
+.small { font-size: .8125rem; color: var(--sub); line-height: 1.8; }
+main > .sec:last-child, main > .wrap:last-child { padding-bottom: 64px; }
+
+/* 線で区切った行（できること・ページの案内・質問） */
+.rows { list-style: none; margin-top: 22px; border-top: 1px solid var(--ink); }
+.rows > li, .rows > div { padding-block: 18px; border-bottom: 1px solid var(--line); }
+.rows b { display: block; font-size: 1.0625rem; font-weight: 800; line-height: 1.5; }
+.rows a { font-weight: 800; font-size: 1.0625rem; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.rows span, .rows dd { font-size: .9375rem; }
+.rows dt { font-weight: 800; line-height: 1.5; }
+.rows dd { margin-top: 4px; max-width: 42em; }
+
+/* アプリの画面の写真 */
+.shots { display: flex; gap: 20px; margin-top: 26px; padding: 0 var(--side) 6px; margin-inline: calc(var(--side) * -1); overflow-x: auto; scroll-snap-type: x proximity; }
+.shots figure { flex: 0 0 min(68vw, 300px); margin: 0; scroll-snap-align: center; }
+.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+@media (min-width: 960px) { .shots { gap: 32px; } .shots figure { flex-basis: 320px; } }
+
+/* 下のページの頭（山吹の帯） */
+.head { background: var(--gold); padding-block: 26px 34px; }
+.crumb { font-size: .8125rem; font-weight: 600; }
+.crumb a { display: inline-block; padding-block: 8px; text-underline-offset: 4px; }
+.head h1 { margin-top: 12px; font-size: clamp(2rem, 1.3rem + 3.6vw, 3.75rem); line-height: 1.2; }
+.head h1 span { white-space: normal; }
+.head p.lead { margin-top: 16px; }
+
+/* 単語の表。スマホでは1語ずつの行に組み替える */
+.words { width: 100%; margin-top: 14px; border-collapse: collapse; border-top: 1px solid var(--ink); }
+.words th, .words td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.words thead th { padding-block: 8px; font-size: .75rem; font-weight: 600; color: var(--sub); }
+.words tbody th { width: 32%; font-size: 1.0625rem; font-weight: 700; line-height: 1.45; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.words .ja { width: 24%; font-weight: 700; }
+.words .ex { font-size: .8125rem; line-height: 1.75; color: var(--sub); }
+.words .ex span { display: block; }
+@media (max-width: 699px) {
+  .words thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .words, .words tbody { display: block; }
+  .words tr { display: block; padding-block: 14px; border-bottom: 1px solid var(--line); }
+  .words tbody th, .words td { display: block; width: auto; padding: 0; border: 0; }
+  .words .ja { width: auto; }
+  .words .ex { margin-top: 4px; }
+}
+.toc { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 18px; font-size: .9375rem; }
+.toc a { display: inline-block; padding-block: 8px; text-underline-offset: 4px; }
+
+/* 出題の要点の表 */
+.table { overflow-x: auto; margin-top: 18px; }
+.table table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--ink); font-size: .9375rem; }
+.table th, .table td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; line-height: 1.6; }
+.table th { white-space: nowrap; }
+
+/* いちばん下の案内 */
+.last { margin-top: 72px; background: var(--ink); color: #fff; padding-block: 44px 48px; }
+.last h2 { font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.25rem); font-weight: 800; line-height: 1.35; letter-spacing: -.03em; }
+.last p { margin-top: 10px; font-size: .9375rem; }
+.last .btn { margin-top: 22px; background: var(--gold); color: var(--ink); }
+.last .btn:hover { background: #F3BC42; }
+.last :focus-visible { outline-color: #fff; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 18px; margin-bottom: 14px; font-size: .8125rem; }
+footer nav a { display: inline-block; padding-block: 10px; }
+
+/* ===== アプリの体験 ===== */
+.app { display: flex; flex-direction: column; background: #fff; min-height: 600px; }
+.app h2 { font-size: 1.1875rem; font-weight: 800; line-height: 1.4; }
+.app h2:focus { outline: none; }
+.app .btn { width: 100%; }
+.app .plainbtn { min-height: 48px; padding: 8px 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .9375rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.app .stat { display: flex; gap: 32px; margin-top: 14px; }
+.app .stat b { display: block; font-size: 2.25rem; font-weight: 800; line-height: 1.15; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.app .stat span { font-size: .8125rem; color: var(--sub); }
+.app .chap { list-style: none; margin-top: 20px; border-top: 1px solid var(--line); }
+.app .chap li { padding-block: 11px; border-bottom: 1px solid var(--line); font-size: .9375rem; }
+.app .chap p { display: flex; justify-content: space-between; gap: 12px; }
+.app .chap .lock { color: var(--sub); }
+.app .chap em { font-style: normal; font-size: .8125rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.app .grow { flex: 1; min-height: 20px; }
+.app .en { margin-top: 22px; font-size: 1.1875rem; font-weight: 600; line-height: 1.6; word-break: normal; }
+.app .miss { margin-top: 18px; border-top: 1px solid var(--line); list-style: none; }
+.app .miss li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-block: 11px; border-bottom: 1px solid var(--line); }
+.app .quit { align-self: flex-start; }
+.stage { background: var(--gold); padding-bottom: 0; }
+.stage .app { padding: 22px var(--side) 24px; margin-inline: calc(var(--side) * -1); }
+@media (min-width: 700px) {
+  .stage { padding-bottom: 56px; }
+  .stage .app { width: 440px; margin-inline: auto; padding: 26px 30px 28px; min-height: 700px; border: 1px solid var(--ink); }
+}
+
+/* 折れ方の調整 */
+.head .lead { word-break: auto-phrase; overflow-wrap: break-word; text-wrap: pretty; }
+.head h1 i { display: inline-block; font-style: normal; }
+.table + .small, .rows + .small { margin-top: 12px; }
+.table thead th { font-size: .75rem; color: var(--sub); font-weight: 600; }
+.table .nw { white-space: nowrap; }
+/* パソコンの体験ページ: 見出しの右にアプリの面を置く */
+@media (min-width: 960px) {
+  .head:has(+ .stage) { padding-bottom: 0; min-height: 260px; }
+  .stage .app { margin: -190px 0 0 auto; }
+  .head:has(+ .stage) .lead { max-width: 30em; }
+}
+
+/* 文字を大きくしている人の画面でも切れないようにする */
+h1 { font-size: clamp(2rem, 14.6vw, 5.5rem); }
+@media (min-width: 960px) { h1 { font-size: clamp(4.25rem, 7.2vw, 5.5rem); } }
+.head h1 { font-size: clamp(1.75rem, 1.3rem + 3.6vw, 3.75rem); }
+.copy h1 { font-size: min(14.6vw, 5.5rem); }
+@media (min-width: 960px) { .copy h1 { font-size: min(7.2vw, 5.5rem); } }
+.facts div { flex-wrap: wrap; column-gap: 0; }
+@media (max-width: 599px) { .facts dd { width: auto; min-width: 9.5rem; } }
+.lead a { font-weight: 700; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.rows a { display: inline-block; padding-block: 8px; }
+.sec p > a { padding-block: 6px; }
+.app .chap.locked { margin-top: 14px; }
+
+/* サポート・プライバシー・特商法のページ */
+.doc { padding-top: 40px; }
+.doc h2 { margin-top: 36px; font-size: 1.1875rem; }
+.doc h2 + p { margin-top: 6px; }
+.doc p { margin-top: 12px; }
+.doc th { width: 30%; white-space: normal; }
+.doc td { overflow-wrap: anywhere; }
+.app .chap + .btn { margin-top: 20px; }
+
+/* ===== 「ここで解ける」を目立たせる ===== */
+/* 白い地に墨の枠のボタン（山吹の上で、墨のボタンと並べる） */
+.btn.white { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn.white:hover { background: #FFF6E0; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.copy .cta .btn, .sec .cta .btn, .band .cta .btn { margin-top: 0; }
+@media (max-width: 599px) { .cta .btn { width: 100%; } }
+/* 上の帯の「解いてみる」は、山吹の面にする */
+.top nav { align-items: center; }
+.top nav a.go { min-height: 36px; padding: 0 12px; background: var(--gold); border-radius: 8px; font-weight: 800; text-decoration: none; }
+/* 選択肢の右の丸（押して選べる印）。答えたあとは消える */
+.choices button:enabled::after { content: ""; flex: none; width: 20px; height: 20px; border: 2px solid #A9A4B0; border-radius: 50%; }
+.hint { margin-top: 10px; font-size: .875rem; font-weight: 600; }
+/* トップの途中の、山吹の大きな帯 */
+.band { margin-top: 56px; padding-block: 44px 48px; background: var(--gold); }
+.band h2 { font-size: clamp(1.875rem, 1.2rem + 3vw, 3.25rem); font-weight: 800; line-height: 1.25; letter-spacing: -.04em; }
+.band h2 span { display: inline-block; }
+.band p { margin-top: 14px; max-width: 40em; font-weight: 500; }
+.head .btn { margin-top: 20px; }
+.top .wrap, .top nav { flex-wrap: wrap; }
+/* 文字を2倍にしても、画面の幅を超えない大きさにおさえる */
+.band h2 { font-size: min(clamp(1.875rem, 1.2rem + 3vw, 3.25rem), 8vw); }
+@media (max-width: 599px) { .facts dd { min-width: min(9.5rem, 100%); } .facts dd b { font-size: min(2.5rem, 18vw); } }
