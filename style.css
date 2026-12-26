@@ -375,3 +375,5 @@ h1 { font-size: clamp(2rem, 14.6vw, 5.5rem); }
 /* 文字を2倍にしても、画面の幅を超えない大きさにおさえる */
 .band h2 { font-size: min(clamp(1.875rem, 1.2rem + 3vw, 3.25rem), 8vw); }
 @media (max-width: 599px) { .facts dd { min-width: min(9.5rem, 100%); } .facts dd b { font-size: min(2.5rem, 18vw); } }
+/* 行の説明文の中のリンクは、まわりの文字と同じ大きさにする */
+.rows span a { padding-block: 0; font-size: inherit; }
